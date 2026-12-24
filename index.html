@@ -232,6 +232,8 @@ function hostTeams(){
   list.forEach(t => {
     for (const ri in H.answers) for (let L = 0; L < 3; L++)
       if (t.members.some(m => H.answers[ri][m.id] && H.answers[ri][m.id][L].ok)) t.score += LEVELS[L].pts;
+    t.round = 0; const cur = H.answers[H.ri];
+    if (cur && H.phase === "reveal") for (let L = 0; L < 3; L++) if (t.members.some(m => cur[m.id] && cur[m.id][L].ok)) t.round += LEVELS[L].pts;
     t.members.sort((a,b) => a.name.localeCompare(b.name));
   });
   return list.sort((a,b) => b.score - a.score || a.name.localeCompare(b.name));
@@ -239,7 +241,7 @@ function hostTeams(){
 function hostBroadcast(){
   const R = ROUNDS[H.ri], ans = H.answers[H.ri] || {};
   const s = {sid:H.sid, seq:++H.seq, phase:H.phase, ri:H.ri, total:ROUNDS.length,
-             teams: hostTeams().map(t => ({k:t.k, name:t.name, score:t.score, members:t.members.map(m => m.name)}))};
+             teams: hostTeams().map(t => ({k:t.k, name:t.name, score:t.score, round:t.round, members:t.members.map(m => m.name)}))};
   if (H.phase === "question" || H.phase === "reveal") { s.qs = R.map(x => x.q); s.left = Math.max(0, Math.round((H.endsAt - Date.now())/1000)); }
   if (H.phase === "question") { s.ack = {}; for (const id in ans) s.ack[id] = ans[id].filter(x => x.text).length; }
   if (H.phase === "reveal") {
@@ -288,10 +290,10 @@ const hostActions = {
   copy(){ const u = joinUrl(); if (navigator.clipboard) navigator.clipboard.writeText(u).then(() => { const b = document.querySelector("[data-act=copy]"); if (b) b.textContent = "Copied!"; }).catch(() => {}); }
 };
 function joinUrl(){ return location.origin + location.pathname + "?room=" + H.code; }
-function teamTable(teams, myKey, big){
+function teamTable(teams, myKey, big, showRound){
   if (!teams.length) return '<p class="note">No teams yet.</p>';
   return '<table class="'+(big?"big":"")+'">' + teams.map((t,i) =>
-    '<tr class="'+(t.k===myKey?"me":"")+'"><td>'+(i+1)+'.</td><td>'+esc(t.name)+'<br><small>'+esc(t.members.map(m => m.name || m).join(", "))+'</small></td><td>'+t.score+'</td></tr>').join("") + '</table>';
+    '<tr class="'+(t.k===myKey?"me":"")+'"><td>'+(i+1)+'.</td><td>'+esc(t.name)+'<br><small>'+esc(t.members.map(m => m.name || m).join(", "))+'</small></td>'+(showRound?'<td style="text-align:right;color:var(--ok);font-weight:700;white-space:nowrap">+'+(t.round||0)+' this round</td>':"")+'<td>'+t.score+'</td></tr>').join("") + '</table>';
 }
 function hostRender(){
   const teams = hostTeams(), ans = H.answers[H.ri] || {}, R = ROUNDS[H.ri];
@@ -324,7 +326,7 @@ function hostRender(){
           return '<div class="tb '+(got?"ok":"")+'"><div class="tn"><span>'+esc(t.name)+'</span><span>'+(got?"+"+LEVELS[L].pts:"")+'</span></div>'+(tiles || '<div class="note" style="text-align:left">no answer</div>')+'</div>'; }).join("") +
         '</div>').join("") +
       '</div><p class="note">Host: tap any answer to mark it right or wrong.</p>' +
-      '<div class="card"><h2 style="margin-top:0">Scores</h2>'+teamTable(teams)+'</div>' +
+      '<div class="card"><h2 style="margin-top:0">Scores</h2>'+teamTable(teams, null, false, true)+'</div>' +
       '<div class="row"><button class="gold" data-act="next">'+(H.ri+1>=ROUNDS.length?"Final scores":"Next round")+'</button></div>';
   } else {
     const top = teams.length ? teams[0].score : 0, win = teams.filter(t => t.score === top).map(t => t.name);
@@ -443,13 +445,15 @@ function playerRender(slow){
         '<div class="row"><button class="gold">Send answers</button></div></form><p class="note" id="st"></p>' +
         '<p class="note">Answers save as you type. Anyone on your team can answer; one right answer scores.</p>';
     } else if (S.phase === "reveal") {
-      const rows = (S.rows || []).filter(r => r.tk === myKey);
+      const rows = S.rows || [];
       h = '<div class="qnum">Round '+(ri+1)+' of '+esc(S.total)+' · answers</div>' +
-        (S.qs || []).map((q,L) => { const got = rows.some(r => r.ok[L]);
+        (S.qs || []).map((q,L) => { const got = rows.some(r => r.tk === myKey && r.ok[L]);
           return '<div class="card qcard l'+L+'" style="margin:10px 0"><span class="lvl l'+L+'">'+LEVELS[L].label+'</span><p style="margin:.2em 0">'+esc(q)+'</p><p class="aa">'+esc((S.a||[])[L])+'</p>' +
-            '<p class="'+(got?"good":"badc")+'" style="font:700 17px system-ui,sans-serif;margin:.2em 0">'+(got?"✓ +"+ptsLabel(LEVELS[L].pts)+" for "+esc(me.team):"✗ No points")+'</p>' +
-            rows.filter(r => r.t[L]).map(r => '<div class="note" style="text-align:left">'+esc(r.name)+': '+esc(r.t[L])+(r.ok[L]?" ✓":"")+'</div>').join("") + '</div>'; }).join("") +
-        '<div class="card"><h2 style="margin-top:0">Scores</h2>'+teamTable(teams, myKey)+'</div>';
+            '<p class="'+(got?"good":"badc")+'" style="font:700 17px system-ui,sans-serif;margin:.2em 0">'+(got?"✓ +"+ptsLabel(LEVELS[L].pts)+" for "+esc(me.team):"✗ No points for "+esc(me.team))+'</p>' +
+            teams.map(t => { const tr = rows.filter(r => r.tk === t.k), ok = tr.some(r => r.ok[L]);
+              return '<div class="tb '+(ok?"ok":"")+'"><div class="tn"><span>'+esc(t.name)+(t.k===myKey?" (you)":"")+'</span><span>'+(ok?"+"+LEVELS[L].pts:"")+'</span></div>' +
+                (tr.filter(r => r.t[L]).map(r => '<div class="mt '+(r.ok[L]?"ok":"")+'">'+esc(r.t[L])+' <small>'+esc(r.name)+'</small></div>').join("") || '<div class="note" style="text-align:left">no answer</div>') + '</div>'; }).join("") + '</div>'; }).join("") +
+        '<div class="card"><h2 style="margin-top:0">Scores</h2>'+teamTable(teams, myKey, false, true)+'</div>';
     } else {
       const top = teams.length ? teams[0].score : 0, win = teams.filter(t => t.score === top).map(t => t.name);
       h = '<p class="tag">🎁 Final scores 🎁</p>' + (teams.length ? '<p class="qtext" style="font-size:28px">🎄 '+esc(win.join(" & "))+' '+(win.length>1?"win":"wins")+'! 🎄</p>' : "") +
