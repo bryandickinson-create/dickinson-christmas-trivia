@@ -78,6 +78,26 @@ button:active{transform:translateY(1px)}
 @keyframes pop{0%{transform:scale(.6);opacity:0}60%{transform:scale(1.08)}100%{transform:scale(1);opacity:1}}
 .qtext,.answer{animation:pop .45s ease-out}
 @media(prefers-reduced-motion:reduce){#snow span,#lights i,.qtext,.answer{animation:none}#snow{display:none}}
+
+.three{display:grid;grid-template-columns:repeat(3,1fr);gap:14px;align-items:start}
+@media(max-width:900px){.three{grid-template-columns:1fr}}
+.lvl{display:inline-block;font:700 13px system-ui,sans-serif;letter-spacing:.12em;text-transform:uppercase;padding:4px 10px;border-radius:99px;margin-bottom:8px}
+.lvl.l0{background:var(--ok);color:#06301a}.lvl.l1{background:var(--gold);color:#2a1d00}.lvl.l2{background:var(--red);color:#fff}
+.qcard{margin:0;border-top-width:5px}.qcard.l0{border-top-color:var(--ok)}.qcard.l1{border-top-color:var(--gold)}.qcard.l2{border-top-color:var(--red)}
+.qcard .qq{font-family:"Mountains of Christmas",Georgia,serif;font-size:clamp(20px,2.3vw,30px);line-height:1.2;margin:0 0 6px}
+.qcard .aa{font-family:"Mountains of Christmas",Georgia,serif;font-size:clamp(20px,2.4vw,30px);color:var(--ok);margin:4px 0 10px}
+.tb{border:2px solid var(--line);border-radius:10px;padding:7px 8px;margin-top:8px;background:#0b1f17}
+.tb.ok{border-color:var(--ok)}
+.tb .tn{font:700 14px system-ui,sans-serif;color:var(--mute);display:flex;justify-content:space-between}
+.tb.ok .tn{color:var(--ok)}
+.mt{display:block;width:100%;text-align:left;font:600 15px system-ui,sans-serif;background:transparent;border:1px solid var(--line);color:var(--ink);padding:6px 8px;border-radius:8px;margin-top:5px;overflow-wrap:anywhere;box-shadow:none}
+.mt.ok{border-color:var(--ok);color:var(--ok)}
+.mt small{color:var(--mute);font-weight:400}
+.teamcard{background:#0b1f17;border:1px solid var(--line);border-radius:12px;padding:10px 14px;min-width:160px}
+.teamcard b{font:700 18px system-ui,sans-serif;color:var(--gold)}
+.teamcard div{font:15px system-ui,sans-serif;color:var(--mute);margin-top:3px}
+.pick{display:flex;flex-direction:column;gap:8px}
+td small{color:var(--mute);font-size:13px}
 </style>
 </head>
 <body>
@@ -107,38 +127,56 @@ safe-buffer/index.js:
 <script>
 "use strict";
 /* ===================== EDIT QUESTIONS HERE =====================
+   Each round is [easy, medium, hard]. All three are asked at once.
    q: the question, a: the answer shown on reveal,
    alt: other spellings that should count automatically.
    The host can always tap an answer to mark it right or wrong. */
-const QUESTIONS = [
-  {q:"What color is the Grinch?", a:"Green", alt:[]},
-  {q:"Which of Santa's reindeer has a red nose?", a:"Rudolph", alt:["rudolf"]},
-  {q:"What do people traditionally leave out for Santa on Christmas Eve?", a:"Milk and cookies", alt:["cookies","cookies and milk","milk & cookies","cookies & milk"]},
-  {q:"What plant do people traditionally kiss under at Christmas?", a:"Mistletoe", alt:["mistle toe","misteltoe"]},
-  {q:"What is Frosty the Snowman's nose made of?", a:"A button", alt:["button"]},
-  {q:"What do naughty children supposedly get in their stockings?", a:"Coal", alt:["lump of coal"]},
-  {q:"In \"Home Alone,\" what city is the family flying to when they leave Kevin behind?", a:"Paris", alt:["france"]},
-  {q:"Counting Rudolph, how many reindeer pull Santa's sleigh?", a:"9", alt:["nine"]},
-  {q:"What is the name of the Grinch's dog?", a:"Max", alt:[]},
-  {q:"In \"Elf,\" what does Buddy pour on his spaghetti?", a:"Maple syrup", alt:["syrup"]},
-  {q:"In \"The Twelve Days of Christmas,\" what is the gift on the fifth day?", a:"Five golden rings", alt:["golden rings","gold rings","5 golden rings","five gold rings","5 gold rings","rings"]},
-  {q:"Which ballet features the Sugar Plum Fairy?", a:"The Nutcracker", alt:["nutcracker","nut cracker"]},
-  {q:"What is Scrooge's first name in \"A Christmas Carol\"?", a:"Ebenezer", alt:["ebeneezer","ebeneser"]},
-  {q:"In \"Miracle on 34th Street,\" what city is 34th Street in?", a:"New York City", alt:["new york","nyc","manhattan"]},
-  {q:"Which country is credited with starting the Christmas tree tradition?", a:"Germany", alt:[]},
-  {q:"What Christmas drink is made with eggs, milk, sugar and nutmeg?", a:"Eggnog", alt:["egg nog"]},
-  {q:"What are the three gifts the wise men brought?", a:"Gold, frankincense and myrrh", alt:["gold frankincense myrrh","gold frankincense and myrrh"]},
-  {q:"What is the day after Christmas called in the UK and Canada?", a:"Boxing Day", alt:["boxing"]},
-  {q:"Which country sends London a giant Christmas tree for Trafalgar Square every year?", a:"Norway", alt:[]},
-  {q:"What is the best-selling Christmas single of all time?", a:"White Christmas (Bing Crosby)", alt:["white christmas"]}
+const ROUNDS = [
+  [ {q:"What color is the Grinch?", a:"Green", alt:[]},
+    {q:"In \"Home Alone,\" what city is the family flying to when they leave Kevin behind?", a:"Paris", alt:["france"]},
+    {q:"Which country sends London a giant Christmas tree for Trafalgar Square every year?", a:"Norway", alt:[]} ],
+  [ {q:"Which of Santa's reindeer has a red nose?", a:"Rudolph", alt:["rudolf"]},
+    {q:"In \"Elf,\" what does Buddy pour on his spaghetti?", a:"Maple syrup", alt:["syrup"]},
+    {q:"Rudolph was created in 1939 as a giveaway story for which department store?", a:"Montgomery Ward", alt:["montgomery wards","wards"]} ],
+  [ {q:"What do people leave out for Santa on Christmas Eve?", a:"Milk and cookies", alt:["cookies","cookies and milk"]},
+    {q:"In \"The Twelve Days of Christmas,\" what is the gift on the fifth day?", a:"Five golden rings", alt:["golden rings","gold rings","5 golden rings","five gold rings","5 gold rings","rings"]},
+    {q:"Add up every gift in \"The Twelve Days of Christmas.\" How many gifts are given in total?", a:"364", alt:[]} ],
+  [ {q:"What is Frosty the Snowman's nose made of?", a:"A button", alt:["button"]},
+    {q:"Which ballet features the Sugar Plum Fairy?", a:"The Nutcracker", alt:["nutcracker","nut cracker"]},
+    {q:"In what country was the carol \"Silent Night\" written and first performed?", a:"Austria", alt:[]} ],
+  [ {q:"What do naughty children supposedly get in their stockings?", a:"Coal", alt:["lump of coal"]},
+    {q:"What is Scrooge's first name in \"A Christmas Carol\"?", a:"Ebenezer", alt:["ebeneezer","ebeneser"]},
+    {q:"In \"A Christmas Carol,\" what is the name of the fiancée young Scrooge lost?", a:"Belle", alt:["bell"]} ],
+  [ {q:"What is the name of the Grinch's dog?", a:"Max", alt:[]},
+    {q:"In \"A Christmas Story,\" what present does Ralphie want more than anything?", a:"A Red Ryder BB gun", alt:["bb gun","red ryder","bbgun","air rifle"]},
+    {q:"In \"Home Alone,\" what is the name of the old gangster movie Kevin watches?", a:"Angels with Filthy Souls", alt:["angels with filthy souls"]} ],
+  [ {q:"Counting Rudolph, how many reindeer pull Santa's sleigh?", a:"9", alt:["nine"]},
+    {q:"What is the name of the town where the Grinch steals Christmas?", a:"Whoville", alt:["who ville"]},
+    {q:"Which two of Santa's reindeer have names that mean \"thunder\" and \"lightning\"?", a:"Donner and Blitzen", alt:["donner blitzen","donder and blitzen","blitzen and donner","blitzen donner","dunder and blixem"]} ],
+  [ {q:"What does Santa say when he laughs?", a:"Ho ho ho!", alt:["ho ho","hohoho","ho"]},
+    {q:"In \"Christmas Vacation,\" what is the family's last name?", a:"Griswold", alt:["griswald","griswolds"]},
+    {q:"In what year did \"A Charlie Brown Christmas\" first air on TV?", a:"1965", alt:["65"]} ],
+  [ {q:"Where does Santa live?", a:"The North Pole", alt:["north pole"]},
+    {q:"In \"It's a Wonderful Life,\" what happens every time a bell rings?", a:"An angel gets its wings", alt:["angel gets wings","angel gets his wings","angel gets their wings","angel gets her wings","angel earns its wings","angel gets its wings"]},
+    {q:"Which Christmas plant is named after the first U.S. minister to Mexico?", a:"Poinsettia", alt:["poinsetta","pointsettia","poinsettias","pointsetta"]} ],
+  [ {q:"What usually goes on the very top of a Christmas tree?", a:"A star (or an angel)", alt:["star","angel"]},
+    {q:"In which country is a bucket of KFC a popular Christmas dinner?", a:"Japan", alt:[]},
+    {q:"In which present-day country was the real St. Nicholas born?", a:"Turkey", alt:["türkiye","turkiye"]} ],
+  [ {q:"What color is Santa's suit?", a:"Red", alt:["red and white"]},
+    {q:"Which soda company's 1930s ads helped shape the modern picture of Santa?", a:"Coca-Cola", alt:["coke","coca cola"]},
+    {q:"In 1965, astronauts played the first song ever performed in space. Which Christmas song was it?", a:"Jingle Bells", alt:["jingle bell"]} ],
+  [ {q:"What kind of animal pulls Santa's sleigh?", a:"Reindeer", alt:["raindeer","reindeers","rain deer"]},
+    {q:"What three gifts did the wise men bring?", a:"Gold, frankincense and myrrh", alt:["gold frankincense myrrh","gold frankincense and myrrh"]},
+    {q:"Who is traditionally credited with writing \"'Twas the Night Before Christmas\"?", a:"Clement Clarke Moore", alt:["clement moore","clement c moore","moore"]} ]
 ];
-const SECONDS_PER_QUESTION = 45;
+const SECONDS_PER_ROUND = 45;
+const LEVELS = [{label:"Easy", pts:1}, {label:"Medium", pts:2}, {label:"Hard", pts:3}];
 /* =============================================================== */
 
 const P = new URLSearchParams(location.search);
 const BROKERS = P.get("broker") ? [P.get("broker")] : ["wss://broker.emqx.io:8084/mqtt","wss://broker.hivemq.com:8884/mqtt"];
 const go = qs => { location.search = qs + (P.get("broker") ? "&broker=" + encodeURIComponent(P.get("broker")) : ""); };
-const PREFIX = "famxmastrivia26/";
+const PREFIX = "famxmastrivia26b/";
 const $app = document.getElementById("app");
 const $conn = document.getElementById("conn");
 const esc = s => String(s).replace(/[&<>"']/g, c => ({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
@@ -148,6 +186,9 @@ const store = {
   set(k,v){ try { localStorage.setItem(k, JSON.stringify(v)); } catch(e){} }
 };
 const norm = s => String(s).toLowerCase().replace(/&/g,"and").replace(/[^a-z0-9 ]/g,"").replace(/\b(the|a|an)\b/g,"").replace(/\s+/g,"");
+const teamKey = s => String(s || "").trim().toLowerCase().replace(/\s+/g," ");
+const ptsLabel = n => n + (n === 1 ? " pt" : " pts");
+const TITLE = '<p class="tag">🎄 The Dickinson Family 🎄</p><h1>Christmas Spectacular</h1>';
 
 /* ---------- network: every device talks to the same public message relays ---------- */
 let clients = [];
@@ -176,25 +217,37 @@ function pub(topic, obj, retain){
 }
 
 /* ================================ HOST ================================ */
-let H = null, hostTick = null;
+let H = null;
 function newGame(){
   return {code: Array.from({length:4}, () => "ABCDEFGHJKLMNPQRSTUVWXYZ"[Math.floor(Math.random()*24)]).join(""),
-          sid: rid(8), seq:0, phase:"lobby", qi:0, players:{}, answers:{}, endsAt:0};
+          sid: rid(8), seq:0, phase:"lobby", ri:0, players:{}, answers:{}, endsAt:0};
 }
-function hostScores(){
-  return Object.keys(H.players).map(id => {
-    let score = 0;
-    for (const qi in H.answers) if (H.answers[qi][id] && H.answers[qi][id].ok) score++;
-    return {id, name:H.players[id].name, score};
-  }).sort((a,b) => b.score - a.score || a.name.localeCompare(b.name));
+function hostTeams(){
+  const map = {};
+  for (const id in H.players) {
+    const p = H.players[id], k = teamKey(p.team); if (!k) continue;
+    (map[k] = map[k] || {k, name:p.team.trim(), members:[], score:0}).members.push({id, name:p.name});
+  }
+  const list = Object.keys(map).map(k => map[k]);
+  list.forEach(t => {
+    for (const ri in H.answers) for (let L = 0; L < 3; L++)
+      if (t.members.some(m => H.answers[ri][m.id] && H.answers[ri][m.id][L].ok)) t.score += LEVELS[L].pts;
+    t.members.sort((a,b) => a.name.localeCompare(b.name));
+  });
+  return list.sort((a,b) => b.score - a.score || a.name.localeCompare(b.name));
 }
 function hostBroadcast(){
-  const q = QUESTIONS[H.qi], ans = H.answers[H.qi] || {};
-  const s = {sid:H.sid, seq:++H.seq, phase:H.phase, qi:H.qi, total:QUESTIONS.length, scores:hostScores(), answered:Object.keys(ans)};
-  if (H.phase === "question" || H.phase === "reveal") { s.q = q.q; s.left = Math.max(0, Math.round((H.endsAt - Date.now())/1000)); }
-  if (H.phase === "reveal") { s.a = q.a; s.rev = Object.keys(ans).map(id => ({id, text:ans[id].text, ok:ans[id].ok})); }
+  const R = ROUNDS[H.ri], ans = H.answers[H.ri] || {};
+  const s = {sid:H.sid, seq:++H.seq, phase:H.phase, ri:H.ri, total:ROUNDS.length,
+             teams: hostTeams().map(t => ({k:t.k, name:t.name, score:t.score, members:t.members.map(m => m.name)}))};
+  if (H.phase === "question" || H.phase === "reveal") { s.qs = R.map(x => x.q); s.left = Math.max(0, Math.round((H.endsAt - Date.now())/1000)); }
+  if (H.phase === "question") { s.ack = {}; for (const id in ans) s.ack[id] = ans[id].filter(x => x.text).length; }
+  if (H.phase === "reveal") {
+    s.a = R.map(x => x.a);
+    s.rows = Object.keys(ans).filter(id => H.players[id]).map(id => ({id, name:H.players[id].name, tk:teamKey(H.players[id].team), t:ans[id].map(x => x.text), ok:ans[id].map(x => x.ok)}));
+  }
   pub(PREFIX + H.code + "/s", s, true);
-  store.set("xt_host", H);
+  store.set("xt2_host", H);
 }
 function hostChanged(){ hostBroadcast(); hostRender(); }
 function autoOk(text, q){
@@ -206,65 +259,77 @@ function hostMsg(topic, m){
   if (!/^[a-z0-9]{6,16}$/.test(pid)) return;
   const name = String(m.name || "").trim().slice(0,20);
   if (!name) return;
+  const team = String(m.team || "").trim().slice(0,24);
   let dirty = false;
-  if (!H.players[pid]) { if (Object.keys(H.players).length >= 60) return; H.players[pid] = {name}; dirty = true; }
-  else if (H.players[pid].name !== name) { H.players[pid].name = name; dirty = true; }
-  if (H.phase === "question" && m.qi === H.qi && typeof m.text === "string") {
-    const text = m.text.trim().slice(0,80);
-    const cur = (H.answers[H.qi] = H.answers[H.qi] || {});
-    if (text && (!cur[pid] || cur[pid].text !== text)) { cur[pid] = {text, ok:false}; dirty = true; }
+  if (!H.players[pid]) { if (Object.keys(H.players).length >= 80) return; H.players[pid] = {name, team}; dirty = true; }
+  else if (H.players[pid].name !== name || H.players[pid].team !== team) { H.players[pid].name = name; H.players[pid].team = team; dirty = true; }
+  if (H.phase === "question" && m.ri === H.ri && Array.isArray(m.ans)) {
+    const all = (H.answers[H.ri] = H.answers[H.ri] || {});
+    const cur = (all[pid] = all[pid] || [0,1,2].map(() => ({text:"", ok:false})));
+    for (let L = 0; L < 3; L++) {
+      const text = String(m.ans[L] == null ? "" : m.ans[L]).trim().slice(0,80);
+      if (cur[L].text !== text) { cur[L].text = text; dirty = true; }
+    }
   }
   if (dirty) hostChanged();
 }
 const hostActions = {
-  start(){ if (!Object.keys(H.players).length && !confirm("Nobody has joined yet. Start anyway?")) return;
-           H.phase = "question"; H.qi = 0; H.endsAt = Date.now() + SECONDS_PER_QUESTION*1000; hostChanged(); },
+  start(){ if (!hostTeams().length && !confirm("No teams have joined yet. Start anyway?")) return;
+           H.phase = "question"; H.ri = 0; H.endsAt = Date.now() + SECONDS_PER_ROUND*1000; hostChanged(); },
   more(){ H.endsAt = Math.max(H.endsAt, Date.now()) + 15000; hostChanged(); },
-  reveal(){ const q = QUESTIONS[H.qi], ans = (H.answers[H.qi] = H.answers[H.qi] || {});
-            for (const id in ans) ans[id].ok = autoOk(ans[id].text, q);
+  reveal(){ const R = ROUNDS[H.ri], ans = (H.answers[H.ri] = H.answers[H.ri] || {});
+            for (const id in ans) for (let L = 0; L < 3; L++) ans[id][L].ok = autoOk(ans[id][L].text, R[L]);
             H.phase = "reveal"; hostChanged(); },
-  next(){ if (H.qi + 1 >= QUESTIONS.length) H.phase = "final";
-          else { H.qi++; H.phase = "question"; H.endsAt = Date.now() + SECONDS_PER_QUESTION*1000; }
+  next(){ if (H.ri + 1 >= ROUNDS.length) H.phase = "final";
+          else { H.ri++; H.phase = "question"; H.endsAt = Date.now() + SECONDS_PER_ROUND*1000; }
           hostChanged(); },
   finish(){ if (confirm("End the game now and show final scores?")) { H.phase = "final"; hostChanged(); } },
-  reset(){ if (confirm("Start a brand-new game? Scores and the room code will be cleared.")) { H = newGame(); store.set("xt_host", H); location.reload(); } },
+  reset(){ if (confirm("Start a brand-new game? Scores and the room code will be cleared.")) { H = newGame(); store.set("xt2_host", H); location.reload(); } },
   copy(){ const u = joinUrl(); if (navigator.clipboard) navigator.clipboard.writeText(u).then(() => { const b = document.querySelector("[data-act=copy]"); if (b) b.textContent = "Copied!"; }).catch(() => {}); }
 };
 function joinUrl(){ return location.origin + location.pathname + "?room=" + H.code; }
-function scoreTable(list, meId, big){
-  if (!list.length) return '<p class="note">No players yet.</p>';
-  return '<table class="'+(big?"big":"")+'">' + list.map((p,i) =>
-    '<tr class="'+(p.id===meId?"me":"")+'"><td>'+(i+1)+'.</td><td>'+esc(p.name)+'</td><td>'+p.score+'</td></tr>').join("") + '</table>';
+function teamTable(teams, myKey, big){
+  if (!teams.length) return '<p class="note">No teams yet.</p>';
+  return '<table class="'+(big?"big":"")+'">' + teams.map((t,i) =>
+    '<tr class="'+(t.k===myKey?"me":"")+'"><td>'+(i+1)+'.</td><td>'+esc(t.name)+'<br><small>'+esc(t.members.map(m => m.name || m).join(", "))+'</small></td><td>'+t.score+'</td></tr>').join("") + '</table>';
 }
 function hostRender(){
-  const players = Object.keys(H.players).map(id => ({id, name:H.players[id].name}));
-  const ans = H.answers[H.qi] || {};
+  const teams = hostTeams(), ans = H.answers[H.ri] || {}, R = ROUNDS[H.ri];
+  const loose = Object.keys(H.players).filter(id => !teamKey(H.players[id].team)).map(id => H.players[id].name);
   let h = "";
   if (H.phase === "lobby") {
-    h = '<p class="tag">🎄 The Dickinson Family 🎄</p><h1>Christmas Spectacular</h1><p class="sub">The Trivia Game · host screen — share this window on Zoom</p>' +
+    h = TITLE + '<p class="sub">The Trivia Game · host screen — share this window on Zoom</p>' +
       '<div class="card center"><p>On your phone or computer, go to</p><p class="link">'+esc(joinUrl())+'</p>' +
       '<p>Room code</p><div class="code">'+esc(H.code)+'</div>' +
       '<div class="row"><button class="alt" data-act="copy">Copy link for Zoom chat</button></div></div>' +
-      '<div class="card"><h2 class="center">Who\'s here ('+players.length+')</h2><div class="chips">' +
-      (players.map(p => '<span class="chip in">'+esc(p.name)+'</span>').join("") || '<span class="note">Waiting for players…</span>') +
-      '</div></div><div class="row"><button class="gold" data-act="start">Start the game</button><button class="alt" data-act="reset">New room code</button></div>';
+      '<div class="card"><h2 class="center" style="margin-top:0">Teams ('+teams.length+')</h2><div class="row" style="align-items:stretch">' +
+      (teams.map(t => '<div class="teamcard"><b>'+esc(t.name)+'</b><div>'+esc(t.members.map(m => m.name).join(", "))+'</div></div>').join("") || '<span class="note">Waiting for teams…</span>') +
+      '</div>' + (loose.length ? '<p class="note">Still picking a team: '+esc(loose.join(", "))+'</p>' : "") +
+      '<p class="note">Every round has an easy, a medium and a hard question. Any teammate\'s right answer scores for the team.</p></div>' +
+      '<div class="row"><button class="gold" data-act="start">Start the game</button><button class="alt" data-act="reset">New room code</button></div>';
   } else if (H.phase === "question") {
-    h = '<div class="qnum">Question '+(H.qi+1)+' of '+QUESTIONS.length+'</div><div class="qtext">'+esc(QUESTIONS[H.qi].q)+'</div>' +
-      '<div class="timer" id="timer"></div>' +
-      '<div class="card"><p class="note">'+Object.keys(ans).length+' of '+players.length+' answered · join at room code <b>'+esc(H.code)+'</b></p><div class="chips">' +
-      players.map(p => '<span class="chip '+(ans[p.id]?"in":"")+'">'+esc(p.name)+'</span>').join("") + '</div></div>' +
+    h = '<div class="qnum">Round '+(H.ri+1)+' of '+ROUNDS.length+'</div><div class="timer" id="timer"></div><div class="three">' +
+      R.map((x,L) => '<div class="card qcard l'+L+'"><span class="lvl l'+L+'">'+LEVELS[L].label+' · '+ptsLabel(LEVELS[L].pts)+'</span><p class="qq">'+esc(x.q)+'</p></div>').join("") +
+      '</div><div class="card"><div class="chips">' +
+      teams.map(t => { let n = 0; for (let L = 0; L < 3; L++) if (t.members.some(m => ans[m.id] && ans[m.id][L].text)) n++;
+        return '<span class="chip '+(n===3?"in":"")+'">'+esc(t.name)+' '+n+'/3</span>'; }).join("") +
+      '</div><p class="note">Join at room code <b>'+esc(H.code)+'</b></p></div>' +
       '<div class="row"><button class="gold" data-act="reveal">Reveal answers</button><button class="alt" data-act="more">+15 seconds</button><button class="alt" data-act="finish">End game</button></div>';
   } else if (H.phase === "reveal") {
-    h = '<div class="qnum">Question '+(H.qi+1)+' of '+QUESTIONS.length+'</div><div class="qtext" style="font-size:clamp(20px,3vw,32px)">'+esc(QUESTIONS[H.qi].q)+'</div>' +
-      '<div class="answer">'+esc(QUESTIONS[H.qi].a)+'</div><div class="cols"><div><div class="grid">' +
-      players.map(p => { const a = ans[p.id];
-        return '<button class="tile '+(a ? (a.ok?"ok":"") : "none")+'" '+(a?'data-tog="'+esc(p.id)+'"':"disabled")+'><div class="n">'+esc(p.name)+'</div><div class="t">'+(a?esc(a.text):"no answer")+'</div></button>'; }).join("") +
-      '</div><p class="note">Host: tap an answer to mark it right or wrong.</p></div><div class="card" style="margin:0"><h2 style="margin-top:0">Scores</h2>'+scoreTable(hostScores())+'</div></div>' +
-      '<div class="row" style="margin-top:16px"><button class="gold" data-act="next">'+(H.qi+1>=QUESTIONS.length?"Final scores":"Next question")+'</button></div>';
+    h = '<div class="qnum">Round '+(H.ri+1)+' of '+ROUNDS.length+' · answers</div><div class="three" style="margin-top:10px">' +
+      R.map((x,L) => '<div class="card qcard l'+L+'"><span class="lvl l'+L+'">'+LEVELS[L].label+' · '+ptsLabel(LEVELS[L].pts)+'</span><p class="qq" style="font-size:18px">'+esc(x.q)+'</p><p class="aa">'+esc(x.a)+'</p>' +
+        teams.map(t => { const got = t.members.some(m => ans[m.id] && ans[m.id][L].ok);
+          const tiles = t.members.filter(m => ans[m.id] && ans[m.id][L].text).map(m =>
+            '<button class="mt '+(ans[m.id][L].ok?"ok":"")+'" data-tog="'+esc(m.id)+'" data-l="'+L+'">'+esc(ans[m.id][L].text)+' <small>'+esc(m.name)+'</small></button>').join("");
+          return '<div class="tb '+(got?"ok":"")+'"><div class="tn"><span>'+esc(t.name)+'</span><span>'+(got?"+"+LEVELS[L].pts:"")+'</span></div>'+(tiles || '<div class="note" style="text-align:left">no answer</div>')+'</div>'; }).join("") +
+        '</div>').join("") +
+      '</div><p class="note">Host: tap any answer to mark it right or wrong.</p>' +
+      '<div class="card"><h2 style="margin-top:0">Scores</h2>'+teamTable(teams)+'</div>' +
+      '<div class="row"><button class="gold" data-act="next">'+(H.ri+1>=ROUNDS.length?"Final scores":"Next round")+'</button></div>';
   } else {
-    const sc = hostScores(), top = sc.length ? sc[0].score : 0, win = sc.filter(p => p.score === top).map(p => p.name);
-    h = '<p class="tag">🎁 Final scores 🎁</p>' + (sc.length ? '<p class="qtext">🎄 '+esc(win.join(" & "))+' '+(win.length>1?"win":"wins")+'! 🎄</p>' : "") +
-      '<div class="card">'+scoreTable(sc, null, true)+'</div><div class="row"><button class="alt" data-act="reset">Start a new game</button></div>';
+    const top = teams.length ? teams[0].score : 0, win = teams.filter(t => t.score === top).map(t => t.name);
+    h = '<p class="tag">🎁 Final scores 🎁</p>' + (teams.length ? '<p class="qtext">🎄 '+esc(win.join(" & "))+' '+(win.length>1?"win":"wins")+'! 🎄</p>' : "") +
+      '<div class="card">'+teamTable(teams, null, true)+'</div><div class="row"><button class="alt" data-act="reset">Start a new game</button></div>';
   }
   $app.innerHTML = h;
   snowFor(H.phase);
@@ -279,13 +344,13 @@ function tickTimer(){
   el.className = "timer" + (left > 0 ? "" : " done");
 }
 function hostInit(){
-  H = store.get("xt_host");
-  if (!H || !H.code || !H.players) { H = newGame(); store.set("xt_host", H); }
+  H = store.get("xt2_host");
+  if (!H || !H.code || !H.players || typeof H.ri !== "number") { H = newGame(); store.set("xt2_host", H); }
   $app.addEventListener("click", e => {
     const t = e.target.closest("[data-act],[data-tog]"); if (!t) return;
     if (t.dataset.act) hostActions[t.dataset.act]();
-    else if (H.phase === "reveal" && H.answers[H.qi] && H.answers[H.qi][t.dataset.tog]) {
-      const a = H.answers[H.qi][t.dataset.tog]; a.ok = !a.ok; hostChanged();
+    else if (H.phase === "reveal" && H.answers[H.ri] && H.answers[H.ri][t.dataset.tog]) {
+      const a = H.answers[H.ri][t.dataset.tog][+t.dataset.l]; if (a) { a.ok = !a.ok; hostChanged(); }
     }
   });
   hostRender();
@@ -295,43 +360,43 @@ function hostInit(){
 }
 
 /* ================================ PLAYER ================================ */
-let me = null, S = null, lastKey = "", gotState = false;
+let me = null, S = null, lastKey = "", gotState = false, beatTimer = null;
 function playerInit(room){
   room = room.toUpperCase().replace(/[^A-Z]/g,"").slice(0,4);
-  const saved = store.get("xt_me_" + room) || {};
-  me = {room, pid: saved.pid || rid(10), name: saved.name || "", mine: saved.mine || {}, sid: saved.sid || ""};
+  const saved = store.get("xt2_me_" + room) || {};
+  me = {room, pid: saved.pid || rid(10), name: saved.name || "", team: saved.team || "", mine: saved.mine || {}, sid: saved.sid || ""};
   if (!me.name) return joinForm(room);
   playerStart();
 }
 function joinForm(room){
-  $app.innerHTML = '<p class="tag">🎄 The Dickinson Family 🎄</p><h1>Christmas Spectacular</h1><p class="sub">The Trivia Game</p><div class="card"><form id="jf">' +
+  $app.innerHTML = TITLE + '<p class="sub">The Trivia Game</p><div class="card"><form id="jf">' +
     '<label for="jc">Room code</label><input id="jc" maxlength="4" autocapitalize="characters" autocomplete="off" value="'+esc(room||"")+'">' +
-    '<label for="jn">Your name (or team name)</label><input id="jn" maxlength="20" autocomplete="off">' +
+    '<label for="jn">Your name</label><input id="jn" maxlength="20" autocomplete="off">' +
     '<div class="row" style="margin-top:16px"><button class="gold">Join the game</button></div></form></div>' +
     '<p class="center"><button class="alt" id="hostbtn">I\'m the host</button></p>';
-  document.getElementById("hostbtn").onclick = () => { go("?host=1"); };
+  document.getElementById("hostbtn").onclick = () => go("?host=1");
   document.getElementById("jf").onsubmit = e => {
     e.preventDefault();
     const code = document.getElementById("jc").value.toUpperCase().replace(/[^A-Z]/g,"");
     const name = document.getElementById("jn").value.trim().slice(0,20);
     if (code.length !== 4 || !name) return;
-    const k = "xt_me_" + code, saved = store.get(k) || {};
-    store.set(k, {pid: saved.pid || rid(10), name, mine: saved.mine || {}, sid: saved.sid || ""});
+    const k = "xt2_me_" + code, saved = store.get(k) || {};
+    store.set(k, {pid: saved.pid || rid(10), name, team: saved.team || "", mine: saved.mine || {}, sid: saved.sid || ""});
     go("?room=" + code);
   };
 }
-function saveMe(){ store.set("xt_me_" + me.room, {pid:me.pid, name:me.name, mine:me.mine, sid:me.sid}); }
+function saveMe(){ store.set("xt2_me_" + me.room, {pid:me.pid, name:me.name, team:me.team, mine:me.mine, sid:me.sid}); }
 function beat(){
-  const qi = S ? S.qi : -1;
-  pub(PREFIX + me.room + "/p/" + me.pid, {name:me.name, qi, text: (S && S.phase === "question" && me.mine[qi]) || ""});
+  const ri = S ? S.ri : -1;
+  pub(PREFIX + me.room + "/p/" + me.pid, {name:me.name, team:me.team, ri, ans: (S && S.phase === "question" && me.mine[ri]) || null});
 }
 function playerStart(){
   playerRender();
   netStart(PREFIX + me.room + "/s", (t, m) => {
-    if (typeof m.seq !== "number" || typeof m.sid !== "string") return;
+    if (typeof m.seq !== "number" || typeof m.sid !== "string" || !Array.isArray(m.teams)) return;
     if (S && m.sid === S.sid && m.seq < S.seq) return;
     if (m.sid !== me.sid) { me.sid = m.sid; me.mine = {}; saveMe(); }   // a new game in this room
-    const first = !S || S.phase !== m.phase || S.qi !== m.qi;
+    const first = !S || S.phase !== m.phase || S.ri !== m.ri;
     S = m; gotState = true;
     if (typeof m.left === "number") { const e = Date.now() + m.left*1000; if (first || Math.abs(e - timerEnd) > 2500) timerEnd = e; }
     playerRender();
@@ -341,52 +406,77 @@ function playerStart(){
   setInterval(tickTimer, 250);
   setTimeout(() => { if (!gotState) playerRender(true); }, 9000);
 }
+function setTeam(name){
+  name = String(name || "").trim().slice(0,24); if (!name) return;
+  const hit = (S.teams || []).find(t => t.k === teamKey(name));
+  me.team = hit ? hit.name : name; saveMe(); beat(); playerRender();
+}
 function playerRender(slow){
   if (!S) {
-    $app.innerHTML = '<p class="tag">🎄 The Dickinson Family 🎄</p><h1>Christmas Spectacular</h1><div class="card center"><p>Hi '+esc(me.name)+'! Looking for room <b>'+esc(me.room)+'</b>…</p>' +
+    $app.innerHTML = TITLE + '<div class="card center"><p>Hi '+esc(me.name)+'! Looking for room <b>'+esc(me.room)+'</b>…</p>' +
       (slow === true ? '<p class="note">Nothing yet. Check the room code with the host.</p><div class="row"><button class="alt" id="chg">Change code or name</button></div>' : "") + '</div>';
     const b = document.getElementById("chg"); if (b) b.onclick = () => { me.name = ""; saveMe(); joinForm(me.room); };
     return;
   }
-  const qi = S.qi, sent = me.mine[qi] || "", got = (S.answered || []).includes(me.pid);
-  const scores = Array.isArray(S.scores) ? S.scores : [];
-  const key = [S.sid, S.phase, qi, sent, S.phase === "question" ? "" : JSON.stringify([S.rev, scores])].join("|");
+  const ri = S.ri, teams = S.teams, myKey = teamKey(me.team);
+  const needTeam = !myKey;
+  const key = [S.sid, needTeam ? "pick" : S.phase, ri, myKey,
+               needTeam ? teams.map(t => t.k).join(",") : S.phase === "question" ? "" : JSON.stringify([S.rows, teams])].join("|");
   if (key !== lastKey) {
     lastKey = key;
+    const keep = document.getElementById("tn"), keepVal = keep ? keep.value : "", keepFocus = keep && document.activeElement === keep;
     let h = "";
-    if (S.phase === "lobby") {
-      h = '<p class="tag">🎄 The Dickinson Family 🎄</p><h1>You\'re in, '+esc(me.name)+'!</h1><p class="sub">Waiting for the host to start…</p><div class="card"><div class="chips">' +
-        scores.map(p => '<span class="chip in">'+esc(p.name)+'</span>').join("") + '</div></div>';
+    if (needTeam) {
+      h = TITLE + '<div class="card"><h2 style="margin-top:0">Pick your team, '+esc(me.name)+'</h2><div class="pick">' +
+        teams.map((t,i) => '<button class="alt" data-team="'+i+'">Join '+esc(t.name)+' <small style="font-weight:400;opacity:.7">('+esc(t.members.join(", "))+')</small></button>').join("") +
+        '</div><form id="tf"><label for="tn">'+(teams.length?"Or start a new team":"Start a team")+'</label><input id="tn" maxlength="24" autocomplete="off" placeholder="Team name">' +
+        '<div class="row" style="margin-top:14px"><button class="gold">Create team</button></div></form></div>';
+    } else if (S.phase === "lobby") {
+      const mine = teams.find(t => t.k === myKey);
+      h = '<p class="tag">🎄 The Dickinson Family 🎄</p><h1>You\'re in, '+esc(me.name)+'!</h1><p class="sub">Team <b>'+esc(me.team)+'</b>'+(mine?' · '+esc(mine.members.join(", ")):"")+'<br>Waiting for the host to start…</p>' +
+        '<div class="card">'+teamTable(teams, myKey)+'</div><div class="row"><button class="alt" id="sw">Switch team</button></div>';
     } else if (S.phase === "question") {
-      h = '<div class="qnum">Question '+(qi+1)+' of '+esc(S.total)+'</div><div class="qtext" style="font-size:clamp(22px,6vw,36px)">'+esc(S.q)+'</div>' +
-        '<div class="timer" id="timer"></div><div class="card"><form id="af"><label for="ai">Your answer</label>' +
-        '<input id="ai" maxlength="80" autocomplete="off" value="'+esc(sent)+'">' +
-        '<div class="row" style="margin-top:14px"><button class="gold">'+(sent?"Change answer":"Send answer")+'</button></div></form>' +
-        '<p class="note" id="st"></p></div>';
+      const mineA = me.mine[ri] || ["","",""];
+      h = '<div class="qnum">Round '+(ri+1)+' of '+esc(S.total)+' · Team '+esc(me.team)+'</div><div class="timer" id="timer"></div><form id="af">' +
+        (S.qs || []).map((q,L) => '<div class="card qcard l'+L+'" style="margin:10px 0"><span class="lvl l'+L+'">'+LEVELS[L].label+' · '+ptsLabel(LEVELS[L].pts)+'</span><p class="qq">'+esc(q)+'</p>' +
+          '<input data-l="'+L+'" maxlength="80" autocomplete="off" placeholder="Your answer" value="'+esc(mineA[L]||"")+'"></div>').join("") +
+        '<div class="row"><button class="gold">Send answers</button></div></form><p class="note" id="st"></p>' +
+        '<p class="note">Answers save as you type. Anyone on your team can answer; one right answer scores.</p>';
     } else if (S.phase === "reveal") {
-      const mineRev = (S.rev || []).find(r => r.id === me.pid);
-      h = '<div class="qnum">Question '+(qi+1)+' of '+esc(S.total)+'</div><p class="center" style="margin:.4em 0">'+esc(S.q)+'</p><div class="answer">'+esc(S.a)+'</div>' +
-        '<div class="card center">' + (mineRev ? '<p>You said: <b>'+esc(mineRev.text)+'</b></p><p class="'+(mineRev.ok?"good":"badc")+'" style="font-size:22px">'+(mineRev.ok?"✓ Correct!":"✗ Not this time")+'</p>'
-                                              : '<p class="note">No answer from you on this one.</p>') + '</div>' +
-        '<div class="card"><h2 style="margin-top:0">Scores</h2>'+scoreTable(scores, me.pid)+'</div>';
+      const rows = (S.rows || []).filter(r => r.tk === myKey);
+      h = '<div class="qnum">Round '+(ri+1)+' of '+esc(S.total)+' · answers</div>' +
+        (S.qs || []).map((q,L) => { const got = rows.some(r => r.ok[L]);
+          return '<div class="card qcard l'+L+'" style="margin:10px 0"><span class="lvl l'+L+'">'+LEVELS[L].label+'</span><p style="margin:.2em 0">'+esc(q)+'</p><p class="aa">'+esc((S.a||[])[L])+'</p>' +
+            '<p class="'+(got?"good":"badc")+'" style="font:700 17px system-ui,sans-serif;margin:.2em 0">'+(got?"✓ +"+ptsLabel(LEVELS[L].pts)+" for "+esc(me.team):"✗ No points")+'</p>' +
+            rows.filter(r => r.t[L]).map(r => '<div class="note" style="text-align:left">'+esc(r.name)+': '+esc(r.t[L])+(r.ok[L]?" ✓":"")+'</div>').join("") + '</div>'; }).join("") +
+        '<div class="card"><h2 style="margin-top:0">Scores</h2>'+teamTable(teams, myKey)+'</div>';
     } else {
-      const top = scores.length ? scores[0].score : 0, win = scores.filter(p => p.score === top).map(p => p.name);
-      h = '<p class="tag">🎁 Final scores 🎁</p>' + (scores.length ? '<p class="qtext" style="font-size:26px">🎄 '+esc(win.join(" & "))+' '+(win.length>1?"win":"wins")+'! 🎄</p>' : "") +
-        '<div class="card">'+scoreTable(scores, me.pid)+'</div>';
+      const top = teams.length ? teams[0].score : 0, win = teams.filter(t => t.score === top).map(t => t.name);
+      h = '<p class="tag">🎁 Final scores 🎁</p>' + (teams.length ? '<p class="qtext" style="font-size:28px">🎄 '+esc(win.join(" & "))+' '+(win.length>1?"win":"wins")+'! 🎄</p>' : "") +
+        '<div class="card">'+teamTable(teams, myKey)+'</div>';
     }
     $app.innerHTML = h;
     snowFor(S.phase);
+    const tn = document.getElementById("tn");
+    if (tn) { tn.value = keepVal; if (keepFocus) tn.focus(); }
+    $app.querySelectorAll("[data-team]").forEach(b => b.onclick = () => setTeam(teams[+b.dataset.team].name));
+    const tf = document.getElementById("tf"); if (tf) tf.onsubmit = e => { e.preventDefault(); setTeam(document.getElementById("tn").value); };
+    const sw = document.getElementById("sw"); if (sw) sw.onclick = () => { me.team = ""; saveMe(); beat(); playerRender(); };
     const f = document.getElementById("af");
-    if (f) f.onsubmit = e => {
-      e.preventDefault();
-      const v = document.getElementById("ai").value.trim().slice(0,80);
-      if (!v || !S || S.phase !== "question") return;
-      me.mine[S.qi] = v; saveMe(); beat(); playerRender();
-    };
+    if (f) {
+      const grab = () => { if (!S || S.phase !== "question") return;
+        me.mine[S.ri] = Array.from(f.querySelectorAll("input")).map(i => i.value.trim().slice(0,80)); saveMe(); };
+      f.oninput = () => { grab(); clearTimeout(beatTimer); beatTimer = setTimeout(beat, 400); status(); };
+      f.onsubmit = e => { e.preventDefault(); grab(); beat(); status(); if (document.activeElement) document.activeElement.blur(); };
+    }
     tickTimer();
   }
-  const st = document.getElementById("st");
-  if (st) st.textContent = !sent ? "" : got ? "✓ The host has your answer: " + sent : "Sending: " + sent + "…";
+  status();
+}
+function status(){
+  const st = document.getElementById("st"); if (!st || !S) return;
+  const mine = (me.mine[S.ri] || []).filter(Boolean).length, got = (S.ack && S.ack[me.pid]) || 0;
+  st.textContent = !mine ? "" : got >= mine ? "✓ The host has " + got + " of 3 answers from you" : "Sending…";
 }
 
 /* ---------- decorations ---------- */
@@ -406,6 +496,7 @@ function playerRender(slow){
   window.snowFor = function(phase){ const p = phase === "final"; if (p !== mode) { mode = p; setSnow(p); } };
   snowFor("");
 })();
+
 
 /* ================================ START ================================ */
 if (P.get("host")) hostInit();
