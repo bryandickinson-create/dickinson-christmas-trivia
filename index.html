@@ -225,8 +225,7 @@ function newGame(){
 function hostTeams(){
   const map = {};
   for (const id in H.players) {
-    const p = H.players[id], k = teamKey(p.team); if (!k) continue;
-    (map[k] = map[k] || {k, name:p.team.trim(), members:[], score:0}).members.push({id, name:p.name});
+    map[id] = {k:id, name:H.players[id].name, members:[{id, name:H.players[id].name}], score:0};
   }
   const list = Object.keys(map).map(k => map[k]);
   list.forEach(t => {
@@ -246,7 +245,7 @@ function hostBroadcast(){
   if (H.phase === "question") { s.ack = {}; for (const id in ans) s.ack[id] = ans[id].filter(x => x.text).length; }
   if (H.phase === "reveal") {
     s.a = R.map(x => x.a);
-    s.rows = Object.keys(ans).filter(id => H.players[id]).map(id => ({id, name:H.players[id].name, tk:teamKey(H.players[id].team), t:ans[id].map(x => x.text), ok:ans[id].map(x => x.ok)}));
+    s.rows = Object.keys(ans).filter(id => H.players[id]).map(id => ({id, name:H.players[id].name, tk:id, t:ans[id].map(x => x.text), ok:ans[id].map(x => x.ok)}));
   }
   pub(PREFIX + H.code + "/s", s, true);
   store.set("xt2_host", H);
@@ -276,7 +275,7 @@ function hostMsg(topic, m){
   if (dirty) hostChanged();
 }
 const hostActions = {
-  start(){ if (!hostTeams().length && !confirm("No teams have joined yet. Start anyway?")) return;
+  start(){ if (!hostTeams().length && !confirm("Nobody has joined yet. Start anyway?")) return;
            H.phase = "question"; H.ri = 0; H.endsAt = Date.now() + SECONDS_PER_ROUND*1000; hostChanged(); },
   more(){ H.endsAt = Math.max(H.endsAt, Date.now()) + 15000; hostChanged(); },
   reveal(){ const R = ROUNDS[H.ri], ans = (H.answers[H.ri] = H.answers[H.ri] || {});
@@ -291,9 +290,9 @@ const hostActions = {
 };
 function joinUrl(){ return location.origin + location.pathname + "?room=" + H.code; }
 function teamTable(teams, myKey, big, showRound){
-  if (!teams.length) return '<p class="note">No teams yet.</p>';
+  if (!teams.length) return '<p class="note">No players yet.</p>';
   return '<table class="'+(big?"big":"")+'">' + teams.map((t,i) =>
-    '<tr class="'+(t.k===myKey?"me":"")+'"><td>'+(i+1)+'.</td><td>'+esc(t.name)+'<br><small>'+esc(t.members.map(m => m.name || m).join(", "))+'</small></td>'+(showRound?'<td style="text-align:right;color:var(--ok);font-weight:700;white-space:nowrap">+'+(t.round||0)+' this round</td>':"")+'<td>'+t.score+'</td></tr>').join("") + '</table>';
+    '<tr class="'+(t.k===myKey?"me":"")+'"><td>'+(i+1)+'.</td><td>'+esc(t.name)+'</td>'+(showRound?'<td style="text-align:right;color:var(--ok);font-weight:700;white-space:nowrap">+'+(t.round||0)+' this round</td>':"")+'<td>'+t.score+'</td></tr>').join("") + '</table>';
 }
 function hostRender(){
   const teams = hostTeams(), ans = H.answers[H.ri] || {}, R = ROUNDS[H.ri];
@@ -304,10 +303,9 @@ function hostRender(){
       '<div class="card center"><p>On your phone or computer, go to</p><p class="link">'+esc(joinUrl())+'</p>' +
       '<p>Room code</p><div class="code">'+esc(H.code)+'</div>' +
       '<div class="row"><button class="alt" data-act="copy">Copy link for Zoom chat</button></div></div>' +
-      '<div class="card"><h2 class="center" style="margin-top:0">Teams ('+teams.length+')</h2><div class="row" style="align-items:stretch">' +
-      (teams.map(t => '<div class="teamcard"><b>'+esc(t.name)+'</b><div>'+esc(t.members.map(m => m.name).join(", "))+'</div></div>').join("") || '<span class="note">Waiting for teams…</span>') +
-      '</div>' + (loose.length ? '<p class="note">Still picking a team: '+esc(loose.join(", "))+'</p>' : "") +
-      '<p class="note">Every round has an easy, a medium and a hard question. Any teammate\'s right answer scores for the team.</p></div>' +
+      '<div class="card"><h2 class="center" style="margin-top:0">Who\'s playing ('+teams.length+')</h2><div class="row" style="align-items:stretch">' +
+      (teams.map(t => '<div class="teamcard"><b>'+esc(t.name)+'</b></div>').join("") || '<span class="note">Waiting for players…</span>') +
+      '</div><p class="note">One device per person or family. Every round has an easy, a medium and a hard question.</p></div>' +
       '<div class="row"><button class="gold" data-act="start">Start the game</button><button class="alt" data-act="reset">New room code</button></div>';
   } else if (H.phase === "question") {
     h = '<div class="qnum">Round '+(H.ri+1)+' of '+ROUNDS.length+'</div><div class="timer" id="timer"></div><div class="three">' +
@@ -322,7 +320,7 @@ function hostRender(){
       R.map((x,L) => '<div class="card qcard l'+L+'"><span class="lvl l'+L+'">'+LEVELS[L].label+' · '+ptsLabel(LEVELS[L].pts)+'</span><p class="qq" style="font-size:18px">'+esc(x.q)+'</p><p class="aa">'+esc(x.a)+'</p>' +
         teams.map(t => { const got = t.members.some(m => ans[m.id] && ans[m.id][L].ok);
           const tiles = t.members.filter(m => ans[m.id] && ans[m.id][L].text).map(m =>
-            '<button class="mt '+(ans[m.id][L].ok?"ok":"")+'" data-tog="'+esc(m.id)+'" data-l="'+L+'">'+esc(ans[m.id][L].text)+' <small>'+esc(m.name)+'</small></button>').join("");
+            '<button class="mt '+(ans[m.id][L].ok?"ok":"")+'" data-tog="'+esc(m.id)+'" data-l="'+L+'">'+esc(ans[m.id][L].text)+'</button>').join("");
           return '<div class="tb '+(got?"ok":"")+'"><div class="tn"><span>'+esc(t.name)+'</span><span>'+(got?"+"+LEVELS[L].pts:"")+'</span></div>'+(tiles || '<div class="note" style="text-align:left">no answer</div>')+'</div>'; }).join("") +
         '</div>').join("") +
       '</div><p class="note">Host: tap any answer to mark it right or wrong.</p>' +
@@ -373,7 +371,7 @@ function playerInit(room){
 function joinForm(room){
   $app.innerHTML = TITLE + '<p class="sub">The Trivia Game</p><div class="card"><form id="jf">' +
     '<label for="jc">Room code</label><input id="jc" maxlength="4" autocapitalize="characters" autocomplete="off" value="'+esc(room||"")+'">' +
-    '<label for="jn">Your name</label><input id="jn" maxlength="20" autocomplete="off">' +
+    '<label for="jn">Your name or family name</label><input id="jn" maxlength="20" autocomplete="off">' +
     '<div class="row" style="margin-top:16px"><button class="gold">Join the game</button></div></form></div>' +
     '<p class="center"><button class="alt" id="hostbtn">I\'m the host</button></p>';
   document.getElementById("hostbtn").onclick = () => go("?host=1");
@@ -420,8 +418,8 @@ function playerRender(slow){
     const b = document.getElementById("chg"); if (b) b.onclick = () => { me.name = ""; saveMe(); joinForm(me.room); };
     return;
   }
-  const ri = S.ri, teams = S.teams, myKey = teamKey(me.team);
-  const needTeam = !myKey;
+  const ri = S.ri, teams = S.teams, myKey = me.pid;
+  const needTeam = false;
   const key = [S.sid, needTeam ? "pick" : S.phase, ri, myKey,
                needTeam ? teams.map(t => t.k).join(",") : S.phase === "question" ? "" : JSON.stringify([S.rows, teams])].join("|");
   if (key !== lastKey) {
@@ -435,24 +433,24 @@ function playerRender(slow){
         '<div class="row" style="margin-top:14px"><button class="gold">Create team</button></div></form></div>';
     } else if (S.phase === "lobby") {
       const mine = teams.find(t => t.k === myKey);
-      h = '<p class="tag">🎄 The Dickinson Family 🎄</p><h1>You\'re in, '+esc(me.name)+'!</h1><p class="sub">Team <b>'+esc(me.team)+'</b>'+(mine?' · '+esc(mine.members.join(", ")):"")+'<br>Waiting for the host to start…</p>' +
-        '<div class="card">'+teamTable(teams, myKey)+'</div><div class="row"><button class="alt" id="sw">Switch team</button></div>';
+      h = '<p class="tag">🎄 The Dickinson Family 🎄</p><h1>You\'re in, '+esc(me.name)+'!</h1><p class="sub">Waiting for the host to start…</p>' +
+        '<div class="card"><div class="chips">'+teams.map(t => '<span class="chip in">'+esc(t.name)+'</span>').join("")+'</div></div>';
     } else if (S.phase === "question") {
       const mineA = me.mine[ri] || ["","",""];
-      h = '<div class="qnum">Round '+(ri+1)+' of '+esc(S.total)+' · Team '+esc(me.team)+'</div><div class="timer" id="timer"></div><form id="af">' +
+      h = '<div class="qnum">Round '+(ri+1)+' of '+esc(S.total)+'</div><div class="timer" id="timer"></div><form id="af">' +
         (S.qs || []).map((q,L) => '<div class="card qcard l'+L+'" style="margin:10px 0"><span class="lvl l'+L+'">'+LEVELS[L].label+' · '+ptsLabel(LEVELS[L].pts)+'</span><p class="qq">'+esc(q)+'</p>' +
           '<input data-l="'+L+'" maxlength="80" autocomplete="off" placeholder="Your answer" value="'+esc(mineA[L]||"")+'"></div>').join("") +
         '<div class="row"><button class="gold">Send answers</button></div></form><p class="note" id="st"></p>' +
-        '<p class="note">Answers save as you type. Anyone on your team can answer; one right answer scores.</p>';
+        '<p class="note">Answers save as you type.</p>';
     } else if (S.phase === "reveal") {
       const rows = S.rows || [];
       h = '<div class="qnum">Round '+(ri+1)+' of '+esc(S.total)+' · answers</div>' +
         (S.qs || []).map((q,L) => { const got = rows.some(r => r.tk === myKey && r.ok[L]);
           return '<div class="card qcard l'+L+'" style="margin:10px 0"><span class="lvl l'+L+'">'+LEVELS[L].label+'</span><p style="margin:.2em 0">'+esc(q)+'</p><p class="aa">'+esc((S.a||[])[L])+'</p>' +
-            '<p class="'+(got?"good":"badc")+'" style="font:700 17px system-ui,sans-serif;margin:.2em 0">'+(got?"✓ +"+ptsLabel(LEVELS[L].pts)+" for "+esc(me.team):"✗ No points for "+esc(me.team))+'</p>' +
+            '<p class="'+(got?"good":"badc")+'" style="font:700 17px system-ui,sans-serif;margin:.2em 0">'+(got?"✓ +"+ptsLabel(LEVELS[L].pts)+" for you":"✗ No points this time")+'</p>' +
             teams.map(t => { const tr = rows.filter(r => r.tk === t.k), ok = tr.some(r => r.ok[L]);
               return '<div class="tb '+(ok?"ok":"")+'"><div class="tn"><span>'+esc(t.name)+(t.k===myKey?" (you)":"")+'</span><span>'+(ok?"+"+LEVELS[L].pts:"")+'</span></div>' +
-                (tr.filter(r => r.t[L]).map(r => '<div class="mt '+(r.ok[L]?"ok":"")+'">'+esc(r.t[L])+' <small>'+esc(r.name)+'</small></div>').join("") || '<div class="note" style="text-align:left">no answer</div>') + '</div>'; }).join("") + '</div>'; }).join("") +
+                (tr.filter(r => r.t[L]).map(r => '<div class="mt '+(r.ok[L]?"ok":"")+'">'+esc(r.t[L])+'</div>').join("") || '<div class="note" style="text-align:left">no answer</div>') + '</div>'; }).join("") + '</div>'; }).join("") +
         '<div class="card"><h2 style="margin-top:0">Scores</h2>'+teamTable(teams, myKey, false, true)+'</div>';
     } else {
       const top = teams.length ? teams[0].score : 0, win = teams.filter(t => t.score === top).map(t => t.name);
