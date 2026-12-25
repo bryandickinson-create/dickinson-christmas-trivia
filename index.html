@@ -2507,9 +2507,9 @@ var qrcode = function() {
    alt: other spellings that should count automatically.
    The host can always tap an answer to mark it right or wrong. */
 const ROUNDS = [
-  [ {q:"What color is the Grinch?", a:"Green", alt:[]},
-    {q:"Which Christmas drink is made with eggs, milk, sugar and nutmeg?", a:"Eggnog", alt:["egg nog"]},
-    {q:"Which country sends London a giant Christmas tree for Trafalgar Square every year?", a:"Norway", alt:[]} ],
+  [ {q:"What do you hang by the fireplace for Santa to fill with presents?", a:"Stockings", alt:["stocking","socks"]},
+    {q:"Which Christmas carol is famous for its \"Fa la la la la\" chorus?", a:"Deck the Halls", alt:["deck the hall","deck halls"]},
+    {q:"Which Apollo mission was orbiting the Moon on Christmas Eve, 1968?", a:"Apollo 8", alt:["8","apollo eight","eight"]} ],
   [ {q:"Which of Santa's reindeer has a red nose?", a:"Rudolph", alt:["rudolf"]},
     {q:"In \"Elf,\" what does Buddy pour on his spaghetti?", a:"Maple syrup", alt:["syrup"]},
     {q:"Santa's red-nosed reindeer was invented in 1939 as a free storybook for which Chicago department store?", a:"Montgomery Ward", alt:["montgomery wards","wards"]} ],
@@ -2542,7 +2542,31 @@ const ROUNDS = [
     {q:"In 1965, astronauts played the first song ever performed in space. Which Christmas song was it?", a:"Jingle Bells", alt:["jingle bell"]} ],
   [ {q:"What kind of animal pulls Santa's sleigh?", a:"Reindeer", alt:["raindeer","reindeers","rain deer"]},
     {q:"What three gifts did the wise men bring?", a:"Gold, frankincense and myrrh", alt:["gold frankincense myrrh","gold frankincense and myrrh"]},
-    {q:"Who is traditionally credited with writing \"'Twas the Night Before Christmas\"?", a:"Clement Clarke Moore", alt:["clement moore","clement c moore","moore"]} ]
+    {q:"Who is traditionally credited with writing \"'Twas the Night Before Christmas\"?", a:"Clement Clarke Moore", alt:["clement moore","clement c moore","moore"]} ],
+  [ {q:"How does Santa get into the house?", a:"Down the chimney", alt:["chimney","the chimney","fireplace"]},
+    {q:"Which of Santa's reindeer has a name that starts with the letter V?", a:"Vixen", alt:[]},
+    {q:"Who wrote the song \"White Christmas\"?", a:"Irving Berlin", alt:["berlin"]} ],
+  [ {q:"What date is Christmas Day?", a:"December 25", alt:["25","dec 25","25th","december 25th","12/25","dec 25th","25 december"]},
+    {q:"In \"Frosty the Snowman,\" what magical piece of clothing brings Frosty to life?", a:"An old silk hat", alt:["hat","top hat","magic hat","silk hat","a hat"]},
+    {q:"Which U.S. president lit the very first National Christmas Tree, in 1923?", a:"Calvin Coolidge", alt:["coolidge"]} ],
+  [ {q:"Who helps Santa make the toys?", a:"Elves", alt:["elf","the elves","his elves"]},
+    {q:"In \"A Christmas Story,\" what does Flick get his tongue stuck to?", a:"A frozen flagpole", alt:["flagpole","flag pole","pole"]},
+    {q:"Counting every ghost, how many spirits visit Scrooge in \"A Christmas Carol\"?", a:"Four (Marley plus three)", alt:["4","four"]} ],
+  [ {q:"What is the name of the snowman in \"Frozen\"?", a:"Olaf", alt:["olaff"]},
+    {q:"Which actor played Kevin in \"Home Alone\"?", a:"Macaulay Culkin", alt:["culkin","macauley culkin","mccauley culkin"]},
+    {q:"In the carol, Good King Wenceslas looked out on the feast of which saint?", a:"St. Stephen", alt:["stephen","saint stephen","steven","st steven"]} ],
+  [ {q:"Which red-and-white striped candy is shaped like a hook?", a:"Candy cane", alt:["candy canes","candycane"]},
+    {q:"Which actor plays Santa in \"The Santa Clause\"?", a:"Tim Allen", alt:["allen"]},
+    {q:"Who wrote the short story \"The Gift of the Magi\"?", a:"O. Henry", alt:["o henry","ohenry","william sydney porter"]} ],
+  [ {q:"What do you build out of snow and give a carrot nose?", a:"A snowman", alt:["snowman","snow man","snowmen"]},
+    {q:"In the 1964 \"Rudolph\" TV special, what does Hermey the elf want to be?", a:"A dentist", alt:["dentist"]},
+    {q:"Frankincense and myrrh are both made from what natural substance?", a:"Tree resin (dried sap)", alt:["resin","sap","tree sap","tree resin","gum"]} ],
+  [ {q:"What is Santa's wife called?", a:"Mrs. Claus", alt:["mrs claus","mrs clause","misses claus","mrs santa","mrs santa claus"]},
+    {q:"Which singer had a giant hit with \"All I Want for Christmas Is You\"?", a:"Mariah Carey", alt:["mariah","carey"]},
+    {q:"In which country do children leave a shoe by the fireplace for Sinterklaas, who brings gifts on December 5?", a:"The Netherlands", alt:["netherlands","holland"]} ],
+  [ {q:"Which Christmas cookie is shaped like a little person?", a:"Gingerbread man", alt:["gingerbread","ginger bread man","gingerbread men","gingerbread person"]},
+    {q:"Who is the main character of \"The Nightmare Before Christmas\"?", a:"Jack Skellington", alt:["jack","skellington","jack skelington"]},
+    {q:"What is the name of the town in \"It's a Wonderful Life\"?", a:"Bedford Falls", alt:["bedford"]} ]
 ];
 const SECONDS_PER_ROUND = 45;
 const LEVELS = [{label:"Easy", pts:1}, {label:"Medium", pts:2}, {label:"Hard", pts:3}];
