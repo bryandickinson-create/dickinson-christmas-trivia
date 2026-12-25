@@ -2647,7 +2647,7 @@ function hostBroadcast(){
     s.rows = Object.keys(ans).filter(id => H.players[id]).map(id => ({id, name:H.players[id].name, tk:id, t:ans[id].map(x => x.text), ok:ans[id].map(x => x.ok)}));
   }
   pub(PREFIX + H.code + "/s", s, true);
-  store.set("xt2_host", H);
+  store.set("xt3_host", H);
 }
 function hostChanged(){ hostBroadcast(); hostRender(); }
 function autoOk(text, q){
@@ -2684,7 +2684,7 @@ const hostActions = {
           else { H.ri++; H.phase = "question"; H.endsAt = Date.now() + SECONDS_PER_ROUND*1000; }
           hostChanged(); },
   finish(){ if (confirm("End the game now and show final scores?")) { H.phase = "final"; hostChanged(); } },
-  reset(){ if (confirm("Start a brand-new game? Scores and the room code will be cleared.")) { H = newGame(); store.set("xt2_host", H); location.reload(); } },
+  reset(){ if (confirm("Start a brand-new game? Scores and the room code will be cleared.")) { H = newGame(); store.set("xt3_host", H); location.reload(); } },
   full(){ const d = document.documentElement; if (document.fullscreenElement) document.exitFullscreen(); else if (d.requestFullscreen) d.requestFullscreen().catch(() => {}); },
   copy(){ const u = joinUrl(); if (navigator.clipboard) navigator.clipboard.writeText(u).then(() => { const b = document.querySelector("[data-act=copy]"); if (b) b.textContent = "Copied!"; }).catch(() => {}); }
 };
@@ -2720,7 +2720,7 @@ function hostRender(){
       '</div><div class="chips prog">' +
       byName.map(t => { let c = 0; for (let L = 0; L < 3; L++) if (ans[t.k] && ans[t.k][L].text) c++;
         return '<span class="chip '+(c===3?"in":"")+'">'+esc(t.name)+' '+c+'/3</span>'; }).join("") +
-      '</div></div>' + foot('<button class="gold" data-act="reveal">Reveal answers</button><button class="alt" data-act="more">+15 seconds</button><button class="alt" data-act="finish">End game</button>'+joinTag);
+      '</div></div>' + foot('<button class="gold" data-act="reveal">Reveal answers</button><button class="alt" data-act="more">+15 seconds</button><button class="alt" data-act="finish">End game</button><button class="alt" data-act="reset">New game</button>'+joinTag);
   } else if (H.phase === "reveal") {
     h = bar('Round '+(H.ri+1)+' of '+ROUNDS.length+' · answers', "") + '<div class="hmain"><div class="rev" style="--n:'+n+'">' +
       R.map((x,L) => '<div class="card qcard l'+L+'"><span class="lvl l'+L+'">'+LEVELS[L].label+' · '+ptsLabel(LEVELS[L].pts)+'</span><p class="qs">'+esc(x.q)+'</p><p class="aa">'+esc(x.a)+'</p><div class="rows">' +
@@ -2730,7 +2730,7 @@ function hostRender(){
       '<div class="card qcard sc"><span class="lvl" style="background:var(--ink);color:#0f2a1f">Scores</span><div class="rows">' +
       teams.map((t,i) => '<div class="rw"><span class="nm" style="color:var(--ink)">'+(i+1)+'. '+esc(t.name)+'</span><span class="tx"><span style="color:var(--ok)">'+(t.round?"+"+t.round:"")+'</span> <b>'+t.score+'</b></span></div>').join("") +
       '</div></div></div></div>' +
-      foot('<button class="gold" data-act="next">'+(H.ri+1>=ROUNDS.length?"Final scores":"Next round")+'</button><span class="hint">Tap any answer to mark it right or wrong ·</span>');
+      foot('<button class="gold" data-act="next">'+(H.ri+1>=ROUNDS.length?"Final scores":"Next round")+'</button><button class="alt" data-act="reset">New game</button><span class="hint">Tap any answer to mark it right or wrong ·</span>');
   } else {
     const top = teams.length ? teams[0].score : 0, win = teams.filter(t => t.score === top).map(t => t.name);
     h = bar("Final scores", "") + '<div class="hmain fin" style="--n:'+n+'">' + (teams.length ? '<p class="qtext">🎄 '+esc(win.join(" & "))+' '+(win.length>1?"win":"wins")+'! 🎄</p>' : "") +
@@ -2750,8 +2750,8 @@ function tickTimer(){
   el.className = "timer" + (left > 0 ? "" : " done");
 }
 function hostInit(){
-  H = store.get("xt2_host");
-  if (!H || !H.code || !H.players || typeof H.ri !== "number") { H = newGame(); store.set("xt2_host", H); }
+  H = store.get("xt3_host");
+  if (!H || !H.code || !H.players || typeof H.ri !== "number") { H = newGame(); store.set("xt3_host", H); }
   $app.addEventListener("click", e => {
     const t = e.target.closest("[data-act],[data-tog]"); if (!t) return;
     if (t.dataset.act) hostActions[t.dataset.act]();
